@@ -181,7 +181,11 @@ def process_single_member(member_id: str):
     """
     Process a SINGLE member_id.
     Output file: <member_id>_ps.json (current directory)
-    Logic is IDENTICAL to batch logic.
+
+    Final behavior:
+    - Single plan → normal
+    - Multiple plans → GLOBAL, DEDUPED raw_eligibility_benefit
+                        + GLOBAL eligibility_benefits
     """
     output_file = f"{member_id}_ps.json"
 
@@ -195,8 +199,6 @@ def process_single_member(member_id: str):
             return
 
         coverage_blocks, benefits_blocks = split_by_eb01(raw_blocks)
-        
-        print(json.dumps(benefits_blocks, indent=2))
 
         if coverage_blocks:
             normalized = transform_271_blocks(coverage_blocks)
@@ -222,13 +224,45 @@ def process_single_member(member_id: str):
                 ]
             }
 
-        for plan in normalized["plans"]:
-            plan["eligibility_benefits"] = rebuild_eligibility_benefits(
-                plan["raw_eligibility_benefit"]
+        plans = normalized["plans"]
+
+        # -------------------------------------------------
+        # SINGLE PLAN → unchanged behavior
+        # -------------------------------------------------
+        if len(plans) == 1:
+            plans[0]["eligibility_benefits"] = rebuild_eligibility_benefits(
+                plans[0]["raw_eligibility_benefit"]
             )
 
+        # -------------------------------------------------
+        # MULTIPLE PLANS → GLOBAL + DEDUPED benefits
+        # -------------------------------------------------
+        else:
+            combined_raw_benefits = []
+            seen_ids = set()
+
+            for plan in plans:
+                for block in plan.get("raw_eligibility_benefit", []):
+                    block_id = block.get("id")
+
+                    # Deduplicate by id
+                    if block_id is not None:
+                        if block_id in seen_ids:
+                            continue
+                        seen_ids.add(block_id)
+
+                    combined_raw_benefits.append(block)
+
+            combined_eligibility_benefits = rebuild_eligibility_benefits(
+                combined_raw_benefits
+            )
+
+            for plan in plans:
+                plan["raw_eligibility_benefit"] = combined_raw_benefits
+                plan["eligibility_benefits"] = combined_eligibility_benefits
+
         with open(output_file, "w") as f:
-            json.dump(normalized["plans"], f, indent=2)
+            json.dump(plans, f, indent=2)
 
         print(f"[OK] {member_id}")
 

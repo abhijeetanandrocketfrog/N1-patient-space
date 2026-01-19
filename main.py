@@ -21,7 +21,7 @@ OUTPUT_DIR = "/home/abhijeet_anand/Workspace/Patient Space/output"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 if __name__ == "__main__":
-    # process_single_member("FAKE-1626689127_HILARY_ALICE_STEELHEAD")
+    # process_single_member("FAKE-0191403696_CHRIS_JUANA_POMPANO")
 
     for filename in os.listdir(INPUT_DIR):
         if not filename.endswith(".json"):
@@ -65,10 +65,43 @@ if __name__ == "__main__":
                     ]
                 }
 
-            for plan in normalized["plans"]:
-                plan["eligibility_benefits"] = rebuild_eligibility_benefits(
-                    plan["raw_eligibility_benefit"]
+            # for plan in normalized["plans"]:
+            #     plan["eligibility_benefits"] = rebuild_eligibility_benefits(
+            #         plan["raw_eligibility_benefit"]
+            #     )
+
+            # Temporary -> if there are more than one plan, club all the benefits.
+            plans = normalized["plans"]
+
+            # -------------------------------------------------
+            # SINGLE PLAN → unchanged behavior
+            # -------------------------------------------------
+            if len(plans) == 1:
+                plans[0]["eligibility_benefits"] = rebuild_eligibility_benefits(
+                    plans[0]["raw_eligibility_benefit"]
                 )
+
+            # -------------------------------------------------
+            # MULTIPLE PLANS → GLOBAL benefits
+            # -------------------------------------------------
+            else:
+                combined_raw_benefits = []
+
+                for plan in plans:
+                    combined_raw_benefits.extend(
+                        plan.get("raw_eligibility_benefit", [])
+                    )
+
+                # Build once
+                combined_eligibility_benefits = rebuild_eligibility_benefits(
+                    combined_raw_benefits
+                )
+
+                # Apply SAME data to ALL plans
+                for plan in plans:
+                    plan["raw_eligibility_benefit"] = combined_raw_benefits
+                    plan["eligibility_benefits"] = combined_eligibility_benefits
+
 
             with open(output_path, "w") as f:
                 json.dump(normalized["plans"], f, indent=2)

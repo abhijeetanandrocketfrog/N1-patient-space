@@ -399,13 +399,13 @@
 [OK] FAKE-0582435599_ISABELLA_JUAN_ALFONSINO
 [OK] FAKE-0662274344_PAULA_CARMEN_DUCKBILL
 ----- Output Folder Stats -----
-Total JSON files                    : 400
-Completely empty files ([])         : 7
-Files with NO raw_eligibility_benefit in ANY plan                        : 80
-Files with MULTIPLE plans           : 99
+Total JSON files: 400
+Completely empty files ([]): 7
+Files with NO raw_eligibility_benefit in ANY plan: 80
+Files with MULTIPLE plans: 99
 Status distribution (file-level):
-  ACTIVE        : 324
-  EXPIRED       : 55
-  INACTIVE      : 40
-  NON-COVERED   : 1
+  ACTIVE: 324
+  EXPIRED: 55
+  INACTIVE: 40
+  NON-COVERED: 1
 [INFO] Insights written to: insights/
