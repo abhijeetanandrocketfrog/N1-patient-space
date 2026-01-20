@@ -16,7 +16,7 @@ from utils.helpers import print_output_folder_stats
 
 
 INPUT_DIR = "/home/abhijeet_anand/Workspace/data"
-OUTPUT_DIR = "/home/abhijeet_anand/Workspace/Patient Space/output"
+OUTPUT_DIR = "/home/abhijeet_anand/Workspace/N1-patient-space/output"
 
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
